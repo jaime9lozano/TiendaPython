@@ -3,13 +3,22 @@ from models.categoria import Categoria
 
 class CategoriaRepository:
     def __init__(self) -> None:
-        self._categorias = dict[int, Categoria] = {}
+        self._categorias: dict[int, Categoria] = {}
+        self._siguiente_id: int = 1
 
-    def agregar (self, categoria: Categoria) -> Categoria:
-        if categoria.id in self._categorias:
-            raise ValueError(f"Categoria con id {categoria.id} ya existe.")
+    def agregar(self, categoria: Categoria) -> Categoria:
         if any(c.nombre.lower() == categoria.nombre.lower() for c in self._categorias.values()):
-            raise ValueError(f"Categoria con nombre '{categoria.nombre}' ya existe.")
+            raise ValueError(f"Ya existe una categoría con el nombre '{categoria.nombre}'.")
+
+        if categoria.id is None:
+            categoria.id = self._siguiente_id
+            self._siguiente_id += 1
+        else:
+            if categoria.id in self._categorias:
+                raise ValueError(f"Ya existe una categoría con el ID {categoria.id}.")
+            if categoria.id >= self._siguiente_id:
+                self._siguiente_id = categoria.id + 1
+
         self._categorias[categoria.id] = categoria
         return categoria
 

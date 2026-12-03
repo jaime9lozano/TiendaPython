@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field, field_validator
 from models.categoria import Categoria
 
 class Producto(BaseModel):
-    id: int = Field(..., gt=0, description="ID de producto")
+    id: Optional[int] = Field(default=None, gt=0, description="Identificador único autoincremental")
     nombre: str = Field(..., min_length=1, max_length=100, description="Nombre del producto")
     descripcion: str = Field(default="", description="Descripcion del producto")
     precio: float = Field(..., gt=0, description="Precio del producto")
@@ -24,3 +24,10 @@ class Producto(BaseModel):
         if value < 0:
             raise ValueError("El precio no puede ser negativo")
         return value
+
+    def __str__(self) -> str:
+        img_txt = self.imagen if self.imagen else "Sin imagen"
+        return (
+            f"[{self.id}] {self.nombre} | {self.precio:.2f} € | "
+            f"Stock: {self.stock} | Cat: {self.categoria.nombre} | Img: {img_txt}"
+        )
